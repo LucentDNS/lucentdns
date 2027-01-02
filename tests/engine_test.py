@@ -231,6 +231,9 @@ def main():
     args = ap.parse_args()
 
     dist = os.path.abspath(args.dist)
+    # 可执行文件也必须是绝对路径：Popen 的 cwd 被设成测试 workdir，
+    # 相对路径会按 workdir 解析（本地能跑、CI 报 FileNotFoundError 的经典坑）。
+    agh_bin = os.path.abspath(args.agh_bin)
     # workdir 必须用绝对路径：AGH 会以 -w 为基准再拼相对路径，
     # 传相对路径时它在 Windows 上会静默什么都不写（日志都不会落盘）。
     work = os.path.abspath(args.workdir) if args.workdir else \
@@ -252,10 +255,10 @@ def main():
     rc = 1
     try:
         print(f"[1/4] workdir={work}")
-        print(f"[2/4] 启动 AGH：{args.agh_bin}")
+        print(f"[2/4] 启动 AGH：{agh_bin}")
         env = dict(os.environ)
         proc = subprocess.Popen(
-            [args.agh_bin, "-c", cfg_path, "-w", work, "--no-check-update"],
+            [agh_bin, "-c", cfg_path, "-w", work, "--no-check-update"],
             cwd=work, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
 
         if not wait_port(args.port, 60):
