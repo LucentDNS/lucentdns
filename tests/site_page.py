@@ -165,15 +165,26 @@ def structural_checks(page, label):
 
     # ---- 7 关键限制仍然保留
     for phrase, why in (
-        ("尚未完成实体设备兼容性认证", "Android 未认证提示"),
+        ("不同 Android 设备、系统版本和配置下的实际兼容性仍在持续收集反馈", "Android 兼容性范围说明"),
+        ("规则层与 DNS 引擎层已完成验证", "验证范围表述"),
         ("第三方规则数据各自遵循其原许可", "第三方许可声明"),
         ("上游来源与许可", "来源信息区块"),
         ("绝不用坏产物覆盖上一版", "失败保护声明"),
-        ("daily", "占位"),  # 不会命中，仅保留结构
     ):
-        if phrase == "daily":
-            continue
         check(phrase in page, f"{label}：保留「{why}」")
+
+    # ---- 8 Android 章节：正常标题，不用警告徽标，也不宣称已认证
+    check("<h2>AdGuard for Android</h2>" in page,
+          f"{label}：AdGuard for Android 是正常章节标题（无徽标）")
+    for bad in ("未完成实体机认证", "未认证", "尚未完成实体设备兼容性认证",
+                "已通过实体机认证", "已认证", "完整网页内容过滤已验证"):
+        check(bad not in page, f"{label}：页面不含“{bad}”", "该表述会误导用户或夸大数据")
+    android_idx = page.find("<h2>AdGuard for Android</h2>")
+    next_h2 = page.find("<h2>", android_idx + 10)
+    android_block = page[android_idx:next_h2 if next_h2 > 0 else len(page)]
+    check("自定义 DNS 过滤器" in android_block and "dns.txt" in android_block,
+          f"{label}：Android 章节先给出 dns.txt 的自定义 DNS 过滤器用法")
+    check("持续收集反馈" in android_block, f"{label}：Android 章节末尾说明兼容性仍在收集反馈")
 
 
 def dynamic_checks():
