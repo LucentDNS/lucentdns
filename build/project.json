@@ -1,6 +1,7 @@
 {
   "name": "LucentDNS",
   "homepage": "https://lucentdns.github.io/LucentDNS/",
+  "repository_url": "https://github.com/LucentDNS/LucentDNS",
   "license_name": "GPL-3.0-only",
   "license_url": "https://www.gnu.org/licenses/gpl-3.0.html",
   "expires": "12 hours",

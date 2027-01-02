@@ -1,12 +1,13 @@
 # tests —— 真实 DNS 引擎回归
 
-这三支脚本是"验收不是看规则文本，而是看真实解析结果"的落地实现，本地与 CI 用同一份代码。
+这几支脚本是"验收不是看规则文本，而是看真实解析结果"的落地实现，本地与 CI 用同一份代码。
 
 | 文件 | 作用 |
 |---|---|
 | `dns_query.py` | 极简 DNS 客户端（只用标准库，UDP 直发，解析 rcode 与 A/AAAA） |
 | `engine_test.py` | 在**临时目录**拉起一台独立 AdGuard Home，等过滤器真的载入，然后跑回归 |
 | `regression.py` | 265 条断言：canary / 正常域名 / 广告域名 / 极光推送专项 / 通配符 / 白名单 / punycode / App 端点 |
+| `build_guards.py` | 构建守卫自测：订阅页三个反馈入口必须指向 GitHub Issues、许可证准入必须在抓取前拦下被隔离/未闭环的源、`dist/` 替换失败必须能回滚 |
 
 ## 本地怎么跑
 
@@ -22,6 +23,13 @@ python tests/engine_test.py --agh-bin /path/to/AdGuardHome --dist dist
 
 ```bash
 LUCENT_DNS_SERVER=127.0.0.1:5354 LUCENT_DIST=dist python tests/regression.py
+```
+
+构建守卫自测（不需要 AGH、不联网）：
+
+```bash
+python tests/build_guards.py                 # 纯逻辑：反馈链接、许可证准入、promote 回滚
+python tests/build_guards.py --dist dist     # 额外核对真实生成的 index.html
 ```
 
 ## 隔离承诺

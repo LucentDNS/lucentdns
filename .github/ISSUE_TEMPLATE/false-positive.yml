@@ -43,8 +43,8 @@ body:
     id: version
     attributes:
       label: 规则版本
-      description: 见订阅地址下的 release.json 里的 version，形如 20270102140156
-      placeholder: "20270102140156"
+      description: 见订阅地址下的 release.json 里的 version，形如 YYYYMMDDHHMMSS
+      placeholder: "YYYYMMDDHHMMSS"
     validations:
       required: true
   - type: textarea
