@@ -25,11 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-import collect      # noqa: E402
-import emit         # noqa: E402
-import fetch        # noqa: E402
-import gate         # noqa: E402
-import resolve      # noqa: E402
+import collect          # noqa: E402
+import emit             # noqa: E402
+import fetch            # noqa: E402
+import gate             # noqa: E402
+import license_guard    # noqa: E402
+import resolve          # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -43,11 +44,6 @@ def load_json(name):
         return json.load(f)
 
 
-def beijing_now():
-    return time.strftime("%Y-%m-%dT%H:%M:%S+08:00",
-                         time.gmtime(time.time() + 8 * 3600))
-
-
 def write_csv(path, head, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
@@ -56,8 +52,43 @@ def write_csv(path, head, rows):
         w.writerows(rows)
 
 
+def sgt_now():
+    """新加坡时间（UTC+08:00）的 ISO 时间串。产物的时间标注一律用这个时区。"""
+    return time.strftime("%Y-%m-%dT%H:%M:%S+08:00",
+                         time.gmtime(time.time() + 8 * 3600))
+
+
+def promote(tmp_dir, dist_dir, rejected_dir, backup_dir):
+    """把候选目录换成正式 dist/，**失败可回滚**。
+
+    顺序：先把现有 dist/ 整体改名成备份 → 再把候选改名成 dist/。
+    第二步失败时（Windows 上文件被占用、杀软扫描、权限变化都可能），
+    立刻把备份改回 dist/，再抛异常；这样最坏情况是"这一版没发出去"，
+    而不是"旧产物被删掉、新产物没换上来、dist/ 空着"。
+    备份目录在一次成功发布后被清理，不长期占用磁盘。
+    """
+    had_old = os.path.exists(dist_dir)
+    if os.path.exists(backup_dir):
+        shutil.rmtree(backup_dir)
+    if had_old:
+        os.rename(dist_dir, backup_dir)
+    try:
+        os.rename(tmp_dir, dist_dir)
+    except Exception:
+        # 回滚：候选还在 tmp_dir，把备份恢复成 dist/
+        if had_old and not os.path.exists(dist_dir):
+            os.rename(backup_dir, dist_dir)
+        raise
+    if os.path.exists(rejected_dir):
+        shutil.rmtree(rejected_dir)
+    if os.path.exists(backup_dir):
+        shutil.rmtree(backup_dir)
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--sources", default=os.path.join(HERE, "sources.json"),
+                    help="上游源清单（默认 build/sources.json；仅测试用）")
     ap.add_argument("--offline", action="store_true", help="只读缓存，不联网")
     ap.add_argument("--allow-missing", action="store_true", help="允许缺源继续")
     ap.add_argument("--subsumption", action="store_true", help="合并父域已覆盖的子域规则")
@@ -70,8 +101,20 @@ def main():
 
     t0 = time.time()
     project = load_json("project.json")
-    src_cfg = load_json("sources.json")
+    with open(args.sources, "r", encoding="utf-8") as f:
+        src_cfg = json.load(f)
     canary = load_json("canary.json")
+
+    # ---------- [0/6] 许可证准入：必须在任何抓取与产物生成之前
+    # 没有降级开关：--offline / --allow-missing / stale-cache 都绕不过这里。
+    ok, problems = license_guard.admission(src_cfg)
+    print(f"[0/6] 许可证准入 ... {license_guard.describe(src_cfg)}")
+    if not ok:
+        for p in problems:
+            print(f"      [FAIL] {p}")
+        print("      许可证准入未通过：构建终止（未抓取任何上游、未生成任何产物）")
+        return 2
+
     sources = [s for s in src_cfg["sources"] if s.get("enabled", True)]
 
     dist_dir = os.path.join(ROOT, "dist")
@@ -133,7 +176,7 @@ def main():
     for c in g["critical"]:
         print(f"      [FAIL] {c}")
 
-    generated_at = args.generated_at or beijing_now()
+    generated_at = args.generated_at or sgt_now()
     emit.write_release(tmp_dir, project, version, generated_at, files,
                        counts, sources_meta, {
                            "ok": g["ok"],
@@ -173,12 +216,10 @@ def main():
                             build_report)
 
     rejected_dir = os.path.join(ROOT, "dist.rejected")
+    backup_dir = os.path.join(ROOT, "dist.prev")
     if g["ok"] and not args.no_promote:
-        if os.path.exists(dist_dir):
-            shutil.rmtree(dist_dir)
-        os.rename(tmp_dir, dist_dir)
-        if os.path.exists(rejected_dir):
-            shutil.rmtree(rejected_dir)
+        # 先备份旧 dist/ 再换新，rename 失败时回滚旧产物（见 promote()）
+        promote(tmp_dir, dist_dir, rejected_dir, backup_dir)
         print(f"      dist/ 已更新（{version}）")
     else:
         if os.path.exists(rejected_dir):

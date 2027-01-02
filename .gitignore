@@ -1,6 +1,7 @@
 # ---- 构建产物：不进 main 分支历史，只走 Pages 部署 ----
 dist/
 dist.tmp/
+dist.prev/
 dist.candidate/
 dist.rejected/
 dist.repro*/

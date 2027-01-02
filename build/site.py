@@ -77,16 +77,51 @@ FILES = [
     ("domains.txt", "纯域名清单", "Pi-hole / SmartDNS / Diversion 等按域名匹配的引擎"),
 ]
 
+# 反馈入口：模板文件名必须与 .github/ISSUE_TEMPLATE/ 下的文件一一对应。
+# 链接基址一律取 project.json 的 repository_url（GitHub 仓库地址），
+# **不能**用 homepage（那是 Pages 订阅站，没有 Issues）。
+ISSUE_TEMPLATES = [
+    ("false-positive.yml", "误杀反馈", "正常网站或 App 被拦住，影响了正常使用"),
+    ("missed-block.yml", "漏拦反馈", "该拦的广告或跟踪域名没有被拦住"),
+    ("compatibility.yml", "客户端兼容性反馈", "规则在某个引擎 / 客户端上载入失败或行为不符"),
+]
 
-def render(release, report, base_url):
+PAGES_HOST_SUFFIX = ".github.io"
+
+
+def issue_url(repository_url, template_file):
+    """拼 GitHub Issue 表单链接。"""
+    return repository_url.rstrip("/") + "/issues/new?template=" + template_file
+
+
+
+def render(release, report, base_url, project_cfg=None):
     base = base_url if base_url.endswith("/") else base_url + "/"
-    project = release.get("project", "LucentDNS")
+    cfg = project_cfg or {}
+    project = release.get("project") or cfg.get("name", "LucentDNS")
     version = release.get("version", "-")
     generated = release.get("generated_at", "-")
     counts = release.get("counts", {})
     gates = release.get("gates", {})
     files = release.get("files", {})
     sources = release.get("sources", [])
+
+    # 反馈链接只认 repository_url：它是"GitHub 仓库"，Issues 在这里。
+    # 拿 homepage（Pages 订阅站）去拼 /issues/new 会生成一个 404 的死链，
+    # 所以这里缺失或疑似 Pages 地址时直接报错，不静默回退。
+    repository_url = str(cfg.get("repository_url") or "").strip()
+    if not repository_url:
+        raise SystemExit("project.json 缺少 repository_url，无法生成反馈链接")
+    host = repository_url.split("//", 1)[-1].split("/", 1)[0].lower()
+    if host.endswith(PAGES_HOST_SUFFIX):
+        raise SystemExit(f"repository_url 指向 Pages 站点（{host}），"
+                         f"应为 GitHub 仓库地址")
+
+    issue_rows = "".join(
+        "<tr><td><a href=\"{u}\">{lb}</a></td><td>{note}</td></tr>".format(
+            u=html.escape(issue_url(repository_url, tpl)),
+            lb=html.escape(label), note=html.escape(note))
+        for tpl, label, note in ISSUE_TEMPLATES)
 
     gate_ok = bool(gates.get("ok"))
     canary = f"{gates.get('canary_passed', 0)}/{gates.get('canary_total', 0)}"
@@ -125,8 +160,6 @@ def render(release, report, base_url):
 <tbody>{fetch_rows}</tbody></table>
 """
 
-    issues = str(release.get("homepage") or "https://github.com/LucentDNS/LucentDNS").rstrip("/") \
-        + "/issues/new/choose"
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
@@ -144,7 +177,7 @@ def render(release, report, base_url):
   <div class="card"><div class="k">例外放行</div><div class="v">{human(counts.get('allow_domains', 0))}</div></div>
   <div class="card"><div class="k">质量闸门</div><div class="v">{'PASS' if gate_ok else 'FAIL'} <span class="tag {'ok' if gate_ok else 'warn'}">canary {canary}</span></div></div>
 </div>
-<p class="sub" style="margin-top:14px">构建时间：{html.escape(generated)}（北京时间）</p>
+<p class="sub" style="margin-top:14px">构建时间：{html.escape(generated)}（新加坡时间 UTC+08:00）</p>
 
 <h2>订阅地址（固定，不会每天更换）</h2>
 <table><thead><tr><th>地址</th><th>用途</th><th>体积 / SHA256</th></tr></thead>
@@ -175,8 +208,10 @@ def render(release, report, base_url):
 第三方规则数据各自遵循其原许可。</p>
 {report_html}
 <h2>反馈</h2>
-<p>误杀、漏拦与兼容性问题请走 Issue 模板：<a href="{issues}">{issues}</a>。
-提交误杀时请附：域名、所在网络环境、使用的规则文件、期望行为。</p>
+<p>反馈走 GitHub Issue 表单（在仓库 <a href="{html.escape(repository_url)}">{html.escape(repository_url)}</a>）：</p>
+<table><thead><tr><th>入口</th><th>适用情况</th></tr></thead>
+<tbody>{issue_rows}</tbody></table>
+<p class="sub" style="margin-top:12px">提交误杀时请附：域名、所在网络环境、使用的规则文件、规则版本（<code>release.json</code> 里的 <code>version</code>）、期望行为。</p>
 
 <h2>维护原则</h2>
 <ul>
@@ -195,8 +230,12 @@ def main():
     ap.add_argument("--dist", default=os.path.join(ROOT, "dist"))
     ap.add_argument("--base-url", default=os.environ.get("LUCENT_BASE_URL", DEFAULT_BASE))
     ap.add_argument("--report", default=os.path.join(ROOT, "audit", "build.report.json"))
+    ap.add_argument("--project", default=os.path.join(HERE, "project.json"),
+                    help="项目元数据（读取 repository_url 拼反馈链接）")
     args = ap.parse_args()
 
+    with io.open(args.project, encoding="utf-8") as f:
+        project_cfg = json.load(f)
     with io.open(os.path.join(args.dist, "release.json"), encoding="utf-8") as f:
         release = json.load(f)
     report = None
@@ -208,7 +247,7 @@ def main():
         with io.open(args.report, "rb") as src, open(out, "wb") as dst:
             dst.write(src.read())
 
-    text = render(release, report, args.base_url)
+    text = render(release, report, args.base_url, project_cfg)
     path = os.path.join(args.dist, "index.html")
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)

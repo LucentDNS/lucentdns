@@ -75,6 +75,11 @@ jobs:
       - name: Generate subscription page
         run: python build/site.py --dist dist --base-url "$LUCENT_BASE_URL"
 
+      # 守卫自测：订阅页的三个反馈入口必须指向 GitHub 仓库的 Issues（不是 Pages）；
+      # 许可证准入必须在抓取与产物生成之前就拦住被隔离、许可未闭环或未验证的源。
+      - name: Build guard tests (feedback links / license admission)
+        run: python tests/build_guards.py --dist dist
+
       - name: Show release summary
         run: python build/summary.py --dist dist
 
