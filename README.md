@@ -22,8 +22,7 @@
 | `allow.txt` | **例外清单**：需要单独控制放行时加载 | `https://lucentdns.github.io/LucentDNS/allow.txt` |
 | `domains.txt` | **纯域名清单**：Pi-hole / SmartDNS / Diversion 等按域名匹配的引擎 | `https://lucentdns.github.io/LucentDNS/domains.txt` |
 
-版本、规则数量、逐文件 SHA256 见 [`release.json`](https://lucentdns.github.io/LucentDNS/release.json)；
-每次构建的上游抓取状态见 [`build-report.json`](https://lucentdns.github.io/LucentDNS/build-report.json)。
+版本、规则数量与逐文件 SHA256 一律以构建产物为准，见下文[「当前版本与统计」](#当前版本与统计)。
 
 ## 适用范围
 
@@ -63,7 +62,7 @@
 ## 更新机制
 
 - **每日自动构建**：新加坡时间 04:17（工作流里按 UTC 书写为 `17 20 * * *`，即前一日 20:17 UTC），同时支持手动触发。
-- **构建流程**：抓取已批准的上游 → 校验版本与缓存时效 → 解析 / 规整 / 去重 / 冲突裁决 → 生成全部产物 → 格式与质量闸门 → 真实 AdGuard Home 引擎上的 265 条回归 → 计算 SHA256 并生成 `release.json` → 全部通过后才部署到 GitHub Pages。
+- **构建流程**：抓取已批准的上游 → 校验版本与缓存时效 → 解析 / 规整 / 去重 / 冲突裁决 → 生成全部产物 → 格式与质量闸门 → 计算 SHA256 并生成 `release.json` → 发布锁与磁盘产物逐项核对（含"发布目录里不许有多余文件"）→ 真实 AdGuard Home 引擎上的 265 条回归 → 生成订阅页 → 全部通过后才部署到 GitHub Pages。
 - **失败即停**：任何一步失败都不部署，线上文件保持上一版；部署前用独立构建目录逐项核对，保证发布目录里所有文件属于**同一版本**。
 - **每日构建 ≠ 每日发版**：固定订阅地址随构建自动更新；GitHub Release 只用于里程碑版本。
 
@@ -81,36 +80,23 @@
 
 本项目聚合多个公开过滤列表，全部来源、许可证与实际贡献见仓库中的 [`NOTICE`](NOTICE)：每个上游单独标明授权与署名要求，**第三方规则数据遵循其各自许可，不会统一套用本项目许可证**。许可证未闭环的来源不进入正式产物。
 
-- 项目自身代码与文档：**GPL-3.0-only**
+- 项目自身代码与文档、以及 `build/local/` 下人工维护的规则：**GPL-3.0-only**
 - 第三方规则数据：按 `NOTICE` 中逐源标注的许可分发
+- 当前启用的源及其逐源贡献数：见 `release.json` 的 `sources` 字段；被禁用的源与禁用原因见仓库内 `build/sources.json` 与 `NOTICE`
 
-## 当前版本
+## 当前版本与统计
 
-<!-- STATS:BEGIN -->
+本仓库**不保存**任何构建统计：README 里的数字一旦写死，就会在下次构建后立刻过期。
+所有版本信息、规则数量与逐文件 SHA256 只以构建产物为准，随时可查：
 
-| 指标 | 数值 |
+| 想看什么 | 去处 |
 |---|---|
-| 清单版本 | 20270102135020 |
-| 生成时间 | 2027-01-02T13:50:21+08:00 |
-| DNS 拦截规则 | 134,477 |
-| 纯域名（供 Pi-hole 等） | 134,398 |
-| 例外规则 | 90 |
-| 扩展用网络规则 | 78,508 |
-| 元素隐藏规则 | 14,895 |
-| 隔离待裁规则 | 20,650 |
-| canary 断言 | 31/31 |
-| 出厂闸门 | PASS |
+| 订阅站首页（当前版本、规则数、闸门与 canary 状态、下载链接） | <https://lucentdns.github.io/LucentDNS/> |
+| 发布锁 `release.json`（版本、计数、逐文件 SHA256、逐源贡献与许可） | <https://lucentdns.github.io/LucentDNS/release.json> |
+| 最近一次构建的运行记录（上游抓取状态、字节数、是否用了缓存） | <https://lucentdns.github.io/LucentDNS/build-report.json> |
 
-| 文件 | 大小 | sha256（前 16 位） |
-|---|---|---|
-| `adblock.txt` | 9183 KB | `66c79650b0f10d86` |
-| `allow.txt` | 2 KB | `767c4c3b2f04ba7c` |
-| `dns.txt` | 3091 KB | `c89385ce19239602` |
-| `domains.txt` | 2695 KB | `22b1dbc5885c7eba` |
-
-<!-- STATS:END -->
-
-> 上表由构建流程在发布时自动回填；以 [`release.json`](https://lucentdns.github.io/LucentDNS/release.json) 为唯一权威来源。
+> 每日构建只更新 Pages 上的这四份文件与上述两个元数据文件，**不会**向 `main` 提交任何
+> 自动更新的统计。历史版本可在仓库的提交记录与（里程碑版本的）GitHub Release 中查。
 
 ## 反馈
 

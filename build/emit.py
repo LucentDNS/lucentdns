@@ -2,8 +2,7 @@
 """产物层：把裁决结果写成四种格式 + 发布锁。
 
 表头只用六项英文元数据（Title / Description / Version / Expires / Homepage /
-License），不放统计数字；所有数字进 release.json，README 从那里读。
-这样就不再出现 GOODBYEADS 那种"README 数字冻结、表头计数差 1"的问题。
+License），不放统计数字；所有数字进 release.json，订阅站首页每次从那里现算。
 """
 
 import hashlib
@@ -45,7 +44,7 @@ def _write(path, text):
     }
 
 
-def emit(dist_dir, project, version, resolved, buckets, subsumption_sections=True):
+def emit(dist_dir, project, version, resolved, buckets):
     block = resolved["block"]
     allow = resolved["allow"]
 
@@ -99,8 +98,8 @@ def emit(dist_dir, project, version, resolved, buckets, subsumption_sections=Tru
     ]) + "\n".join(plain) + "\n"
     files["domains.txt"] = _write(os.path.join(dist_dir, "domains.txt"), dom_text)
 
-    return files, {"dns": len(dns_rules), "allow": len(allow_rules),
-                   "plain": len(plain)}
+    return files, {"dns_rules": len(dns_rules), "allow_domains": len(allow_rules),
+                   "plain_domains": len(plain)}
 
 
 def write_release(dist_dir, project, version, generated_at, files, counts,

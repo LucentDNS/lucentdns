@@ -97,10 +97,10 @@ def run(dist_dir, project, resolved, counts, files, canary):
         critical.append(f"allow.txt: {len(bad_allow)} 条非法例外，例 {bad_allow[:5]}")
 
     # ---------- 3 计数一致
-    if len(dns_lines) != counts["dns"]:
-        critical.append(f"dns.txt 实际 {len(dns_lines)} 条 ≠ 统计 {counts['dns']}")
-    if len(allow_lines) != counts["allow"]:
-        critical.append(f"allow.txt 实际 {len(allow_lines)} 条 ≠ 统计 {counts['allow']}")
+    if len(dns_lines) != counts["dns_rules"]:
+        critical.append(f"dns.txt 实际 {len(dns_lines)} 条 ≠ 统计 {counts['dns_rules']}")
+    if len(allow_lines) != counts["allow_domains"]:
+        critical.append(f"allow.txt 实际 {len(allow_lines)} 条 ≠ 统计 {counts['allow_domains']}")
 
     # ---------- 4 拦截/例外不得有交集
     inter = set(block) & set(allow)
