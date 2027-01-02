@@ -1,8 +1,8 @@
 name: build
 
-# 每日新加坡时间 04:17 自动构建。
-# GitHub Actions 的 cron **只支持 UTC**（没有时区参数），所以这里写 20:17 UTC，
-# 换算后正是 Asia/Singapore（UTC+8）次日 04:17。
+# 每日 04:17 Asia/Singapore（UTC+8）自动构建。
+# 上面的 cron 按 UTC 书写：04:17 SGT = 20:17 UTC（前一日）。
+# 调度值 '17 20 * * *' 与目标时间一一对应，改时请同时改注释与 README，不要按本地时区直接改数字。
 on:
   push:
     branches: [main]
