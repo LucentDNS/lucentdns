@@ -1,0 +1,129 @@
+name: build
+
+# 每日新加坡时间 04:17 自动构建。
+# GitHub Actions 的 cron **只支持 UTC**（没有时区参数），所以这里写 20:17 UTC，
+# 换算后正是 Asia/Singapore（UTC+8）次日 04:17。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 20 * * *'
+  workflow_dispatch:
+    inputs:
+      force_fail:
+        description: '仅用于验证失败保护（让构建在部署前故意失败，不会发布任何文件）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# 同一分支不并发构建；部署不能被中途取消，否则线上会停在半套文件上。
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 订阅站基址；仓库 Settings → Variables 里可用 PAGES_BASE_URL 覆盖
+  LUCENT_BASE_URL: ${{ vars.PAGES_BASE_URL || 'https://lucentdns.github.io/LucentDNS/' }}
+  # 用于验收的 AdGuard Home 版本与包哈希（必须与真机验收版本一致）
+  AGH_VERSION: v1.0.3
+  AGH_SHA256: a0c599480f511178abec1fe1c05a7a7656a9772611618f1968243bd62ccabd2e
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: '3.12'
+
+      # 构建只用标准库、不装依赖：这样"同一输入 + 同一版本号"才可能逐字节复现
+      - name: Build
+        run: python build/build.py
+
+      # 发布锁必须与磁盘产物逐项对得上（sha256 / bytes / lines / 计数 / 闸门状态）
+      - name: Verify release lock
+        run: python build/verify.py --dist dist
+
+      # 真实 DNS 引擎验收：临时目录里起一台**独立** AdGuard Home，跑 265 条断言。
+      # 只校验规则文本不够——同一份规则在不同引擎、不同 blocking_mode 下行为并不相同。
+      - name: Fetch AdGuard Home (pinned)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o agh.tar.gz \
+            "https://github.com/AdguardTeam/AdGuardHome/releases/download/${AGH_VERSION}/AdGuardHome_linux_amd64.tar.gz"
+          echo "${AGH_SHA256}  agh.tar.gz" | sha256sum -c -
+          tar -xzf agh.tar.gz
+
+      - name: DNS engine regression (265 cases)
+        run: |
+          python tests/engine_test.py \
+            --agh-bin ./AdGuardHome/AdGuardHome \
+            --dist dist \
+            --port 5354 --http-port 3001 --static-port 8099 \
+            --upstream 1.1.1.1,8.8.8.8
+
+      # 订阅页与 build-report.json 一起进发布目录；页面上的数字全部来自 release.json
+      - name: Generate subscription page
+        run: python build/site.py --dist dist --base-url "$LUCENT_BASE_URL"
+
+      - name: Show release summary
+        run: python build/summary.py --dist dist
+
+      # 失败保护自检：手动触发时把 force_fail 打勾，本步骤会在部署之前失败，
+      # 部署 job 因此不会执行 —— 线上文件必须保持上一版不变。
+      - name: Simulated failure (verification only)
+        if: github.event.inputs.force_fail == 'true'
+        run: |
+          echo "::warning::force_fail=true —— 故意在部署前失败，用于验证失败构建不会覆盖线上订阅"
+          exit 1
+
+      # 失败也留存：闸门或抓取出问题时，没有产物就没法排查
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: build-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            dist/
+            dist.rejected/
+            audit/report.md
+            audit/sources.csv
+            audit/conflicts.csv
+            audit/wide_allow.csv
+            audit/quarantine.csv
+            audit/canary.csv
+            audit/build.report.json
+            tests/result.json
+
+      # 只有 main 上的成功构建才产出可部署的 Pages 包；PR 与失败构建一律不碰线上
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1

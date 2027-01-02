@@ -1,0 +1,25 @@
+# ---- 构建产物：不进 main 分支历史，只走 Pages 部署 ----
+dist/
+dist.tmp/
+dist.candidate/
+dist.rejected/
+dist.repro*/
+.backup-dist-*/
+
+# ---- 上游缓存与临时文件 ----
+tmp/
+build/cache/
+archive/
+
+# ---- 审计与本地产物：留在本地作为证据，不随公开仓库分发 ----
+audit/
+.agh-*/
+.agh-test-ref.txt
+
+# ---- 测试运行产物 ----
+tests/result.json
+
+# ---- Python ----
+__pycache__/
+*.pyc
+

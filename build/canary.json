@@ -1,0 +1,38 @@
+{
+  "_comment": "canary = 语义断言。critical=true 的条目不过闸门就构建失败；其余只告警记进 release.json。domain 一律写不带 www 的规范域名。",
+  "must_block": [
+    {"domain": "doubleclick.net",         "critical": true, "why": "Google 广告总根域"},
+    {"domain": "ad.doubleclick.net",      "critical": true, "why": "DoubleClick 广告投放"},
+    {"domain": "googleads.g.doubleclick.net", "critical": true, "why": "AdSense 广告请求"},
+    {"domain": "adservice.google.com",    "critical": true, "why": "Google 移动端广告服务"},
+    {"domain": "app-measurement.com",     "critical": true, "why": "Firebase 归因统计"},
+    {"domain": "ad.qq.com",               "critical": true, "why": "腾讯广点通"},
+    {"domain": "ads.95516.com",           "critical": true, "why": "银联广告"},
+    {"domain": "sis.jpush.io",            "critical": false, "why": "极光推送统计侧（应与 api.jpush.cn 区分）"},
+    {"domain": "stats.jpush.cn",          "critical": false, "why": "极光推送统计上报"},
+    {"domain": "hm.baidu.com",            "critical": false, "why": "百度统计"},
+    {"domain": "cpro.baidu.com",          "critical": false, "why": "百度联盟广告"},
+    {"domain": "gdt.qq.com",              "critical": false, "why": "腾讯广告"},
+    {"domain": "google-analytics.com",    "critical": false, "why": "GA 统计"}
+  ],
+  "must_allow": [
+    {"domain": "api.jpush.cn",             "critical": true, "why": "极光推送 API，多款 App 依赖"},
+    {"domain": "api.sec.miui.com",         "critical": true, "why": "小米安全接口"},
+    {"domain": "data.sec.miui.com",        "critical": true, "why": "小米安全数据接口"},
+    {"domain": "qq.com",                   "critical": true, "why": "腾讯主域"},
+    {"domain": "api.weixin.qq.com",        "critical": true, "why": "微信开放接口"},
+    {"domain": "www.baidu.com",            "critical": true, "why": "百度主站"},
+    {"domain": "login.microsoftonline.com","critical": true, "why": "微软账号登录"},
+    {"domain": "api.github.com",           "critical": true, "why": "GitHub API"},
+    {"domain": "raw.githubusercontent.com","critical": true, "why": "GitHub 原始内容"},
+    {"domain": "wl.jd.com",                "critical": false, "why": "京东无线登录"},
+    {"domain": "data.service.paypal.com",  "critical": false, "why": "PayPal 风控数据"},
+    {"domain": "www.bilibili.com",         "critical": false, "why": "B 站主站"},
+    {"domain": "api.bilibili.com",         "critical": false, "why": "B 站接口"},
+    {"domain": "music.163.com",            "critical": false, "why": "网易云音乐"},
+    {"domain": "www.zhihu.com",            "critical": false, "why": "知乎"},
+    {"domain": "www.taobao.com",           "critical": false, "why": "淘宝"},
+    {"domain": "accounts.google.com",      "critical": false, "why": "Google 登录"},
+    {"domain": "update.googleapis.com",    "critical": false, "why": "Chrome 组件更新"}
+  ]
+}

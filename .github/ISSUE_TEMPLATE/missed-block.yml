@@ -1,0 +1,53 @@
+name: 漏拦反馈（广告没被拦住）
+description: 某个广告或跟踪域名没有被拦截，或拦了父域但子域漏了
+title: "[漏拦] <域名>"
+labels: ["missed-block"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        漏拦不一定都要修。本项目有两条硬性取舍，收规则前请先看是否冲突：
+
+        - **不为了数量整域拦截企业根域**（例如某个大公司的根域下既有广告也有正常服务）；
+        - **父域拦截 + 子域放行**是常见组合，若子域被 `allow.txt` 放行属于有意为之。
+  - type: input
+    id: domain
+    attributes:
+      label: 漏拦的域名
+      placeholder: ads.example.com
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 拦截证据
+      description: 它确实在投放广告或做跟踪的证据（请求 URL、第三方清单里的收录链接、拦截前后的行为差异）
+      placeholder: |
+        例：页面加载 https://ads.example.com/pixel?...，关掉 LucentDNS 后仍出现。
+        参考收录：<某个清单的原始文件行或 PR 链接>
+    validations:
+      required: true
+  - type: dropdown
+    id: file
+    attributes:
+      label: 用的是哪份规则
+      options:
+        - dns.txt（AdGuard Home / Android 自定义 DNS 过滤器）
+        - adblock.txt（浏览器扩展 / AdGuard 完整过滤）
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 规则版本
+      placeholder: "20270102131541"
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议的规则形态（可选）
+      description: 例如只拦具体子域 ||ads.example.com^ ，而不是整个 example.com
+    validations:
+      required: false

@@ -1,0 +1,65 @@
+name: 误杀反馈（正常站点被拦）
+description: 某个正常网站或 App 域名被 LucentDNS 拦住，影响了正常使用
+title: "[误杀] <被拦的域名>"
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。误杀是这份规则集最优先处理的问题：宁可少拦，也不能影响正常使用。
+
+        提交前请先自查两件事：
+        1. **真正拦住它的是哪一份清单**（AdGuard Home → 查询日志 → 看「处理」列显示的是哪个过滤器的规则）；
+        2. **是不是别的清单或 hosts 文件**（可以先临时只留 LucentDNS 再测试）。
+  - type: input
+    id: domain
+    attributes:
+      label: 被拦的域名
+      description: 一个域名一行，直接粘贴查询日志里的原始域名
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 具体表现
+      description: 页面打不开、App 功能异常、图片加载失败……以及影响范围
+      placeholder: |
+        例：打开 example.com 的登录页时，验证码图片一直加载不出来。
+    validations:
+      required: true
+  - type: dropdown
+    id: file
+    attributes:
+      label: 用的是哪份规则
+      options:
+        - dns.txt（AdGuard Home / Android 自定义 DNS 过滤器）
+        - adblock.txt（浏览器扩展 / AdGuard 完整过滤）
+        - allow.txt（单独加载的例外清单）
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 规则版本
+      description: 见订阅地址下的 release.json 里的 version，形如 20270102131541
+      placeholder: "20270102131541"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据（越具体越好）
+      description: 查询日志截图/文本、浏览器 Network 面板里失败的请求、出错时的 IP 或报错
+      placeholder: |
+        dig 结果 / 查询日志截图 / 浏览器失败的请求 URL 与状态码
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查确认
+      options:
+        - label: 我已确认关闭 LucentDNS 后该站点恢复正常（证明是本清单导致）
+          required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 订阅地址与使用说明
+    url: https://lucentdns.github.io/LucentDNS/
+    about: 各规则文件的用途、固定订阅地址、AdGuard Home 与 Android 的添加方法
+  - name: 当前版本与校验和
+    url: https://lucentdns.github.io/LucentDNS/release.json
+    about: 版本号、规则数量、逐文件 SHA256

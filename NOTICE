@@ -1,0 +1,95 @@
+LucentDNS — 第三方数据来源与许可说明 / NOTICE
+==============================================
+
+LucentDNS 的分工（两件事必须分开看）
+------------------------------------
+1. 本项目自身产出（build/ 下的构建脚本、配置，以及 build/local/ 下人工维护的
+   增量规则）由 LucentDNS 以 GNU GPL v3.0 **仅此版本**（GPL-3.0-only，不附
+   "or later"）授权发布，全文见 LICENSE。
+2. 聚合进来的第三方规则数据**各自保留自己的许可**，不因被本项目聚合而被
+   "统一"为本项目的 GPL-3.0。下面逐源标明。
+
+本文件对应的产物版本、每个源文件的 sha256 与字节数，记录在
+dist/release.json 的 sources 字段中；构建过程日志在 audit/build.report.json。
+产物的任何一条规则都可以经这两份文件回溯到具体输入。
+
+随产物一并提供的许可全文
+------------------------
+- licenses/../LICENSE        GNU GPL v3.0 全文（本项目自身代码与自有增量规则）
+- licenses/MIT-smarttv.txt   Perflyst PiHoleBlocklist 的 MIT 全文（1,065 字节）
+- licenses/MIT-noappdownload.txt  Noyllopa NoAppDownload 的 MIT 全文（1,065 字节）
+
+逐源声明（与当前产物一致；共 16 个源，其中 13 个远程、3 个本项目自有）
+---------------------------------------------------------------------
+1. AdGuard Base filter
+   Copyright AdGuard Software Ltd (https://github.com/AdguardTeam/AdguardFilters)
+   License: GPL-3.0.
+   处理方式：解析并归一化规则；带作用域修饰符（$third-party、$popup、
+   $document、$generichide、$badfilter、资源类型类等）的规则**不折算**为整域
+   拦截，而是进入隔离区。过滤器内容由 AdguardFilters 仓库以 GPL-3.0 发布；
+   FiltersRegistry 仓库自身是 LGPL-3.0，那是分发代码的许可，不适用于规则数据。
+
+2. AdGuard Chinese filter
+   Copyright AdGuard Software Ltd (https://github.com/AdguardTeam/AdguardFilters)
+   License: GPL-3.0.
+
+3. AdGuard Chinese / German / Turkish / Spyware filter allowlists
+   Copyright AdGuard Software Ltd (https://github.com/AdguardTeam/AdguardFilters)
+   License: GPL-3.0.
+
+4. Perflyst SmartTV blocklist (AdGuard Home edition)
+   Copyright Perflyst (https://github.com/Perflyst/PiHoleBlocklist)
+   The upstream list header also credits Dandelion Sprout.
+   License: MIT — 全文见 licenses/MIT-smarttv.txt。
+
+5. EasyList
+   Copyright The EasyList authors (https://easylist.to/)
+   Upstream is dual-licensed: GPL-3.0-or-later **or** CC-BY-SA-3.0-or-later.
+   **本项目只援引 GPL 选项**，CC-BY-SA 选项未被使用。
+   Attribution: "The EasyList authors (https://easylist.to/)"
+
+6. EasyList China
+   Copyright The EasyList authors (https://easylist.to/)
+   License: 同第 5 条（只援引 GPL 选项）。
+
+7. EasyPrivacy
+   Copyright The EasyList authors (https://easylist.to/)
+   License: 同第 5 条（只援引 GPL 选项）。
+
+8. NoAppDownload
+   Copyright Noyllopa (https://github.com/Noyllopa/NoAppDownload)
+   License: MIT — 全文见 licenses/MIT-noappdownload.txt。
+
+9. oisd small (ABP)
+   Copyright Stephan van Ruth (https://oisd.nl)
+   License: GNU General Public License v3.0（仓库 LICENSE 35,149 字节；
+   oisd.nl FAQ 原文问答 "Under which license are the oisd lists distributed?"
+   答复为 "GNU General Public License v3.0"）。准入证据（LICENSE、FAQ 快照、
+   固定 commit 与其文件 sha256）见 audit/licenses/oisd/。
+
+10. AWAvenue Ads Rule
+    Copyright TG-Twilight (https://github.com/TG-Twilight/AWAvenue-Ads-Rule)
+    License: GPL-3.0.
+
+11. local-block（本项目人工维护的中文增量拦截规则）
+    Copyright LucentDNS contributors. License: GPL-3.0-only（本项目自有）。
+
+12. local-allow / local-allow-own（本项目人工维护的例外规则）
+    Copyright LucentDNS contributors. License: GPL-3.0-only（本项目自有）。
+    每条人工例外都必须有依据与审计记录，不做"父域整域放行"。
+
+未进入产物的来源（如实记录，避免误解）
+--------------------------------------
+- CJX's Annoyance List（cjx82630，LGPL-3.0）：**首个公开版本不纳入**。理由是
+  该许可为软件库许可，其条款（§2 有条件转换、§3 目标是含库头文件材料的目标
+  代码、§4 Application+Library 组合作品）均未明确覆盖"规则数据改写后并入"
+  这一场景，属待核实。相关复核见 audit/licenses/lgpl-3.0-recheck.md。原始缓存
+  与 LICENSE 原文已归档保留，将来取得能明确覆盖规则数据的授权依据后再评估。
+  本 NOTICE 不援引任何未经核实的 LGPL 条款解释。
+- Adblock-Plus-Rule (xinggsf)：上游无 LICENSE、清单头部与 README 均无许可或
+  版权声明，再分发条件不明，**隔离未使用**。
+
+说明
+----
+- 本文件不做"比其它清单更强"之类表述；不承诺任何未经测试的效果。
+- 若某上游日后变更许可，本项目按其变更后的许可重新评估该源的准入。

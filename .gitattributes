@@ -1,0 +1,2 @@
+# 统一换行，避免 Windows 本地与 Linux CI 产生无意义的行尾差异
+* text=auto eol=lf

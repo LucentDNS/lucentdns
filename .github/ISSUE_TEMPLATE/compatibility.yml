@@ -1,0 +1,54 @@
+name: 兼容性问题（引擎 / 客户端）
+description: 规则在某个 DNS 引擎、AdGuard 版本或客户端上载入失败、报错、行为不符
+title: "[兼容性] <客户端与版本> <现象>"
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        兼容性反馈请务必写清**版本号**，否则无法复现。已知状态：
+
+        - **AdGuard Home**：已在独立实例上做过真实 DNS 引擎验收（可正常载入、拦截与放行符合预期）；
+        - **AdGuard for Android**：尚未完成实体设备认证，规则可按评估用途使用。
+  - type: dropdown
+    id: client
+    attributes:
+      label: 客户端
+      options:
+        - AdGuard Home
+        - AdGuard for Android
+        - AdGuard for Windows / macOS
+        - 浏览器扩展（uBlock Origin 等）
+        - Pi-hole
+        - SmartDNS / Diversion
+        - 其他（请在下方写清）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 客户端版本
+      placeholder: "AdGuard Home v1.0.3 / AdGuard for Android 4.16.4"
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 现象
+      description: 载入报错、规则数明显不符、个别规则不生效、误报等
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 日志或截图
+      description: 客户端的过滤器载入日志、错误提示、规则列表里的计数
+    validations:
+      required: false
+  - type: input
+    id: rulesversion
+    attributes:
+      label: 规则版本
+      placeholder: "20270102131541"
+    validations:
+      required: true

@@ -1,0 +1,13 @@
+{
+  "name": "LucentDNS",
+  "homepage": "https://lucentdns.github.io/LucentDNS/",
+  "license_name": "GPL-3.0",
+  "license_url": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "expires": "12 hours",
+  "description": {
+    "dns": "DNS-level ad and tracker blocking list for AdGuard Home and AdGuard for Android",
+    "adblock": "Ad blocking list for browser extensions and AdGuard applications",
+    "allow": "Exceptions for LucentDNS: hosts that must stay resolvable",
+    "domains": "Plain domain list derived from LucentDNS DNS rules"
+  }
+}

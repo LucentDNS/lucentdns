@@ -1,0 +1,16 @@
+version: 2
+
+updates:
+  # 第三方 Action 一律固定到 commit SHA；major 升级必须人工核对后手动改 SHA，
+  # 不让 dependabot 直接把 major 挂进来（pin 语义会被打乱，注释与 SHA 也会错位）。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
