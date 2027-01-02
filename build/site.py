@@ -320,9 +320,12 @@ def render(release, report, base_url, project_cfg=None):
     # ---------- 订阅区
     primary_card = sub_card(
         base, "dns.txt", "DNS 规则（首选）",
-        "适用于 <b>AdGuard Home</b>、<b>AdGuard for Android</b> 以及其它支持 "
+        "适用于 <b>AdGuard Home</b>（已通过真实引擎验收）、AdGuard 的"
+        "<b>自定义 DNS 过滤器</b>（含 AdGuard for Android），以及其它支持 "
         "AdGuard DNS 规则语法的客户端。在 DNS 解析层拦截广告与跟踪域名，"
-        "不需要浏览器插件，也不会改动页面内容。",
+        "不需要浏览器插件，也不会改动页面内容。"
+        "规则层与 DNS 引擎层已完成验证，Android 各机型与系统版本的实际兼容性"
+        "仍在收集反馈。",
         files, badge="推荐", primary=True,
         meta_extra="每日自动更新，地址固定不变")
 
@@ -443,14 +446,16 @@ def render(release, report, base_url, project_cfg=None):
   <li>需要单独控制放行时，再把 <code>{esc(base)}allow.txt</code> 作为<b>白名单</b>添加（可选，见上文「例外放行」）。</li>
 </ol>
 
-<h2>AdGuard for Android <span class="tag">未完成实体机认证</span></h2>
-<p class="desc">Android 端只做过规则层面验证，<b>尚未完成实体设备兼容性认证</b>，请按评估用途使用，并优先这样验证：</p>
+<h2>AdGuard for Android</h2>
+<p class="desc">Android 上可以先用<b>自定义 DNS 过滤器</b>添加 <code>{esc(base)}dns.txt</code>，
+即可获得 DNS 解析层的广告与跟踪域名过滤——不需要额外插件，也不会改动页面内容。</p>
 <ul class="plain">
   <li>作为<b>自定义 DNS 过滤器</b>：添加 <code>{esc(base)}dns.txt</code>，只影响 DNS 解析层。</li>
-  <li>作为<b>自定义内容过滤器</b>：添加 <code>{esc(base)}adblock.txt</code>，覆盖网络规则、例外与元素隐藏。</li>
+  <li>如果需要<b>页面级的完整过滤</b>，可在 AdGuard 的<b>自定义内容过滤器</b>里添加 <code>{esc(base)}adblock.txt</code>，覆盖网络规则、例外与元素隐藏；它与 DNS 层是两件事。</li>
   <li>两者<b>分开测试</b>：DNS 层的拦截结果不能代替完整过滤效果。</li>
   <li>与 AdGuard 自带过滤器同时启用时，先用单一订阅复现问题，再判断冲突来源。</li>
 </ul>
+<p class="note">目前已完成规则层与 DNS 引擎层的验证（与其他客户端跑同一套闸门与回归）；不同 Android 设备、系统版本和配置下的实际兼容性仍在持续收集反馈，遇到载入或行为问题请走页末「客户端兼容性反馈」入口。</p>
 
 <h2>其他客户端</h2>
 <div class="tablewrap">
