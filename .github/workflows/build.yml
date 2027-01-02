@@ -80,6 +80,11 @@ jobs:
       - name: Build guard tests (feedback links / license admission)
         run: python tests/build_guards.py --dist dist
 
+      # 订阅页自测：四个固定 URL、主次结构、三个 Issues 入口、无外链依赖，
+      # 并真的执行页面里那段内联脚本，验证"复制成功 / 剪贴板被拒 / 都失败"三条路径。
+      - name: Subscription page tests
+        run: python tests/site_page.py --dist dist
+
       - name: Show release summary
         run: python build/summary.py --dist dist
 

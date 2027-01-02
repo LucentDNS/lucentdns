@@ -13,14 +13,33 @@
 
 ## 订阅地址（固定，不随版本变化）
 
-订阅一次即可长期使用，每日构建通过后自动更新，地址不会变。
+订阅一次即可长期使用，每日构建通过后自动更新，地址不会变。**不确定选哪个，就用第一条。**
 
-| 文件 | 用途 | 订阅地址 |
-|---|---|---|
-| `dns.txt` | **DNS 规则**：AdGuard Home、AdGuard for Android 的自定义 DNS 过滤器 | `https://lucentdns.github.io/LucentDNS/dns.txt` |
-| `adblock.txt` | **完整过滤规则**：浏览器扩展、AdGuard 应用（域名规则 + 网络规则 + 元素隐藏 + 例外） | `https://lucentdns.github.io/LucentDNS/adblock.txt` |
-| `allow.txt` | **例外清单**：需要单独控制放行时加载 | `https://lucentdns.github.io/LucentDNS/allow.txt` |
-| `domains.txt` | **纯域名清单**：Pi-hole / SmartDNS / Diversion 等按域名匹配的引擎 | `https://lucentdns.github.io/LucentDNS/domains.txt` |
+### 首选：`dns.txt`（DNS 规则）
+
+适用于 AdGuard Home、AdGuard for Android，以及其它支持 AdGuard DNS 规则语法的客户端。
+在 DNS 解析层拦截广告与跟踪域名，不需要浏览器插件，也不会改动页面内容。
+
+```
+https://lucentdns.github.io/LucentDNS/dns.txt
+```
+
+### 其他订阅格式
+
+| 文件 | 规则类型 | 适用场景 | 订阅地址 |
+|---|---|---|---|
+| `adblock.txt` | 完整 ABP 清单（域名规则 + 网络规则 + 元素隐藏 + 例外） | 浏览器扩展（uBlock Origin 等）、AdGuard 应用的自定义内容过滤器 | `https://lucentdns.github.io/LucentDNS/adblock.txt` |
+| `domains.txt` | 纯域名清单（无语法符号） | Pi-hole、SmartDNS、Diversion 等按域名匹配的引擎 | `https://lucentdns.github.io/LucentDNS/domains.txt` |
+
+### 高级用途：`allow.txt`（例外放行）
+
+这不是一份广告拦截订阅，**普通用户不需要添加**。只有当你在上面加了拦截清单、又确实要把某个必用主机的单独放行时，才把它作为白名单 / 例外清单加载：
+
+```
+https://lucentdns.github.io/LucentDNS/allow.txt
+```
+
+一份带卡片、复制按钮和逐步操作说明的订阅页：<https://lucentdns.github.io/LucentDNS/>
 
 版本、规则数量与逐文件 SHA256 一律以构建产物为准，见下文[「当前版本与统计」](#当前版本与统计)。
 
@@ -106,11 +125,11 @@
 
 ## 反馈
 
-| 类型 | 入口 |
-|---|---|
-| 正常站点被拦（误杀） | [误杀反馈](https://github.com/LucentDNS/LucentDNS/issues/new?template=false-positive.yml) |
-| 广告没被拦住（漏拦） | [漏拦反馈](https://github.com/LucentDNS/LucentDNS/issues/new?template=missed-block.yml) |
-| 客户端载入报错 / 行为不符 | [兼容性问题](https://github.com/LucentDNS/LucentDNS/issues/new?template=compatibility.yml) |
+| 类型 | 入口 | 什么时候用 |
+|---|---|---|
+| 正常站点被拦（误杀） | [误杀反馈](https://github.com/LucentDNS/LucentDNS/issues/new?template=false-positive.yml) | 网站 / App 被拦截，原本正常的功能不可用 |
+| 广告没被拦住（漏拦） | [漏拦反馈](https://github.com/LucentDNS/LucentDNS/issues/new?template=missed-block.yml) | 该拦的广告和跟踪域名没有出现在拦截结果里 |
+| 客户端载入报错 / 行为不符 | [客户端兼容性反馈](https://github.com/LucentDNS/LucentDNS/issues/new?template=compatibility.yml) | 规则能在某个引擎 / 客户端上载入，但行为不符合预期 |
 
 提交误杀时请附：域名、查询日志截图、使用的规则文件、规则版本号（`release.json` 里的 `version`）。**能证明是本清单导致的证据（关闭本清单后恢复正常）会显著加快处理。**
 
