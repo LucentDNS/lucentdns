@@ -22,6 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 REQUIRED = ("dns.txt", "adblock.txt", "allow.txt", "domains.txt", "release.json")
+# 发布目录里允许出现的"非发布锁文件"：订阅站首页与构建运行记录。
+# 其余任何文件都视为不该留在发布目录里的残留（例如上一次部署忘记清掉的旧产物）。
+ALLOWED_EXTRA = ("index.html", "build-report.json")
 
 
 def sha(path):
@@ -80,6 +83,13 @@ def main():
     gates = rel.get("gates", {})
     if not gates.get("ok"):
         problems.append("release.json 记录闸门未通过，不应部署")
+
+    # 发布目录必须是"干净的"：只允许锁里登记的文件 + 首页 + 运行记录，
+    # 防止上一版残留（旧文件名、临时下载件、本地调试文件）被一起部署上去。
+    allowed = set(files) | set(REQUIRED) | set(ALLOWED_EXTRA)
+    extra = sorted(set(os.listdir(dist)) - allowed)
+    if extra:
+        problems.append(f"发布目录存在未登记的额外文件 {len(extra)} 个，例 {extra[:5]}")
 
     print(f"release.json 版本 {rel.get('version')}，{len(files)} 个文件，"
           f"dns {counts.get('dns_rules')} 条 / allow {counts.get('allow_domains')} 条")

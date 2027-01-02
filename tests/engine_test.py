@@ -10,8 +10,8 @@
   * 过滤器通过本地回环静态服务提供，测完即弃。
 
 用法：
-    python tests/engine_test.py --agh-bin "C:\\Program Files\\AdGuardHome\\AdGuardHome.exe"
-    python tests/engine_test.py --agh-bin ./AdGuardHome --dist dist --port 5354
+    python tests/engine_test.py --agh-bin /path/to/AdGuardHome --dist dist
+    python tests/engine_test.py --agh-bin ./AdGuardHome/AdGuardHome --dist dist --port 5354
 
 退出码 0 表示：实例启动成功 + 过滤器确实载入 + 回归全部通过。
 """

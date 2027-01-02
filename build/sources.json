@@ -159,11 +159,11 @@
       "license_note": "LGPL-3.0（原记为 GPL-3.0 有误，已更正）。此前写的「依 LGPLv3 §2(a) 并入」与后来建议的「§3」均不成立：§3 管的是目标代码含库头文件材料，§2 的转换条款有「facility 引用 Application 提供的数据」这一前置条件，规则数据合并都不满足。LGPLv3 无一条明确覆盖规则数据改写合并，属待核实",
       "attribution": "cjx82630 (https://github.com/cjx82630/cjxlist)",
       "license_note_status": "unresolved",
-      "isolation_reason": "2027-01-02 决定：首个公开版本移除。许可证未闭环的来源不得进入正式产物（LGPL-3.0 条款是否覆盖规则数据待核实，见 audit/licenses/lgpl-3.0-recheck.md）",
+      "isolation_reason": "2027-01-02 决定：首个公开版本移除。许可证未闭环的来源不得进入正式产物（LGPL-3.0 条款是否覆盖规则数据待核实）。完整复核记录保存在维护者的本地审计档案中，不随本仓库分发。",
       "isolated_at": "2027-01-02",
       "removed_from_release": true,
-      "reintroduce_when": "取得能明确覆盖规则数据的书面授权依据（或其他可用授权路径）后，再评估重新纳入",
-      "archive_note": "缓存 build/cache/cjx-annoyance.raw、许可原文 audit/licenses/cjx/LICENSE.cjxlist.txt 均保留归档，不随源关闭而删除"
+      "reintroduce_when": "取得能明确覆盖规则数据的书面授权依据（或其他可用授权路径）后，再评估重新纳入。本源的禁用状态与许可未闭环结论都记录在此，不因归档材料的存放位置变化而改变。",
+      "archive_note": "本源的原始清单缓存与上游 LICENSE 原文由维护者在本地审计档案中留存，不随仓库分发，也不因源被禁用而删除。"
     },
     {
       "id": "xinggsf",
@@ -244,29 +244,29 @@
     },
     {
       "id": "local-block",
-      "name": "LucentDNS hand-written block rules (inherited, under review)",
+      "name": "LucentDNS hand-written block rules",
       "url": "local:local/block.txt",
       "role": "local",
       "format": "adblock",
       "category": "local",
       "enabled": true,
-      "license": "GPL-3.0",
+      "license": "GPL-3.0-only",
       "license_verified": true,
       "attribution": "LucentDNS",
-      "license_note": "本项目自有内容"
+      "license_note": "本项目自有内容，随本项目以 GPL-3.0-only 授权"
     },
     {
       "id": "local-allow",
-      "name": "LucentDNS hand-written allow rules (inherited, under review)",
+      "name": "LucentDNS hand-written allow rules",
       "url": "local:local/allow.txt",
       "role": "local",
       "format": "adblock",
       "category": "local",
       "enabled": true,
-      "license": "GPL-3.0",
+      "license": "GPL-3.0-only",
       "license_verified": true,
       "attribution": "LucentDNS",
-      "license_note": "本项目自有内容"
+      "license_note": "本项目自有内容，随本项目以 GPL-3.0-only 授权"
     },
     {
       "id": "local-allow-own",
@@ -276,20 +276,22 @@
       "format": "adblock",
       "category": "local",
       "enabled": true,
-      "license": "GPL-3.0",
+      "license": "GPL-3.0-only",
       "license_verified": true,
       "attribution": "LucentDNS",
-      "license_note": "本项目自有内容"
+      "license_note": "本项目自有内容，随本项目以 GPL-3.0-only 授权"
     }
   ],
   "license_audit": {
     "audited_at": "2027-01-02",
     "method": "逐个抓取仓库 LICENSE 原文与清单头部声明，记录字节数与 sha256 前 16 位",
     "isolated_sources": [
+      "cjx-annoyance",
       "xinggsf"
     ],
-    "combined_work_license": "GPL-3.0",
-    "lgpl_policy": "LGPL-3.0 材料依 LGPLv3 §2(a) 并入 GPL-3.0 组合作品，NOTICE 中保留原作者与许可指引",
+    "project_license": "GPL-3.0-only（本项目自身代码与 build/local/ 下人工维护的规则；第三方规则数据不套用本项目许可）",
+    "isolated_policy": "许可证未闭环或再分发条件不明的源一律 enabled=false，不进入正式产物；禁用状态与原因长期保留在此清单中",
+    "lgpl_policy": "LGPL-3.0 中没有任何一条明确覆盖「规则数据改写后并入」这一场景，故 LGPL-3.0 来源一律视为许可未闭环、保持禁用，不援引任何未经核实的条款解释",
     "cc_by_sa_policy": "EasyList 系双许可，显式选择 GPL-3.0 选项，不援引 CC-BY-SA-3.0，避免 ShareAlike 与本项目 GPL-3.0 冲突"
   }
 }

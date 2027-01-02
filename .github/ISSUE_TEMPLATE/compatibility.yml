@@ -49,6 +49,7 @@ body:
     id: rulesversion
     attributes:
       label: 规则版本
-      placeholder: "20270102131541"
+      description: 见 release.json 里的 version（形如 20270102140156），用于复现具体那一版规则
+      placeholder: "20270102140156"
     validations:
       required: true

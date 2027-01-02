@@ -41,7 +41,8 @@ body:
     id: version
     attributes:
       label: 规则版本
-      placeholder: "20270102131541"
+      description: 见订阅地址下的 release.json 里的 version，形如 20270102140156
+      placeholder: "20270102140156"
     validations:
       required: true
   - type: textarea

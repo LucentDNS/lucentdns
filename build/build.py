@@ -7,6 +7,10 @@
     python build/build.py --subsumption  # 额外合并"父域已覆盖的子域规则"
 
 产物目录 dist/ 只在闸门全过之后才被替换，失败不会污染上一版。
+
+构建过程**不修改仓库里的任何跟踪文件**（README 也由人维护）：所有数字都在
+dist/release.json 与订阅站首页（build/site.py 每次从 release.json 现算）里，
+避免"文档里的数字停在上一次手动构建"这类问题。
 """
 
 import argparse
@@ -96,15 +100,14 @@ def main():
     files, counts = emit.emit(tmp_dir, project, version, resolved, buckets)
 
     q = buckets["quarantine"]
+    # 计数键即发布锁里的 counts 字段，一套口径、不留同义重复键：
+    #   dns_rules / plain_domains / allow_domains / abp_network_rules /
+    #   abp_exceptions / cosmetic_rules / quarantined
     counts.update({
-        "block_domains": len(resolved["block"]),
-        "allow_domains": len(resolved["allow"]),
         "abp_network_rules": len(buckets["abp_block"]),
-        "cosmetic_rules": len(buckets["cosmetic"]),
         "abp_exceptions": len(buckets["abp_allow"]),
+        "cosmetic_rules": len(buckets["cosmetic"]),
         "quarantined": len(q),
-        "dns_rules": counts["dns"],
-        "plain_domains": counts["plain"],
     })
 
     sources_meta = []
@@ -177,14 +180,6 @@ def main():
         if os.path.exists(rejected_dir):
             shutil.rmtree(rejected_dir)
         print(f"      dist/ 已更新（{version}）")
-        try:
-            import readme_stats
-            rel = json.load(open(os.path.join(dist_dir, "release.json"),
-                                encoding="utf-8"))
-            changed = readme_stats.update(os.path.join(ROOT, "README.md"), rel)
-            print(f"      README 计数{'已回填' if changed else '无变化'}")
-        except Exception as e:
-            print(f"      [warn] README 回填失败：{e}")
     else:
         if os.path.exists(rejected_dir):
             shutil.rmtree(rejected_dir)

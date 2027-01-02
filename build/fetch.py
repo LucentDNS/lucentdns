@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """抓取层。
 
-要点（这层是 GOODBYEADS 最薄的地方，它只有 curl -s | iconv 的假管道）：
+要点：
   * 走系统环境变量里的代理，不硬编码；
   * 带 If-None-Match / If-Modified-Since，命中 304 就不重新下载；
   * 每个源都落 sha256 + 字节数，写进 release.json，产物可追溯到具体输入；
